@@ -89,6 +89,6 @@ def run_stage(stage, incident: IncidentInput, prior, mode='demo', model='', feed
     usage = getattr(result, 'token_usage', None)
     usage = usage.model_dump() if hasattr(usage, 'model_dump') else {}
     return output.model_dump(), {'elapsed_ms': round((time.perf_counter() - started) * 1000),
-                                'prompt_tokens': usage.get('prompt_tokens', 0),
-                                'completion_tokens': usage.get('completion_tokens', 0),
+                                'prompt_tokens': 0 if mode == 'demo' else usage.get('prompt_tokens'),
+                                'completion_tokens': 0 if mode == 'demo' else usage.get('completion_tokens'),
                                 'mode': mode}

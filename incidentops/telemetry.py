@@ -24,6 +24,8 @@ def tracer():
 def estimate_cost(metrics, mode):
     if mode == 'demo':
         return 0.0
+    if metrics.get('prompt_tokens') is None or metrics.get('completion_tokens') is None:
+        return None
     prices = [os.getenv('INPUT_USD_PER_MILLION'), os.getenv('OUTPUT_USD_PER_MILLION')]
     if not all(prices):
         return None
@@ -47,7 +49,7 @@ def metrics_text(store):
         stages.labels(stage, status).inc(count)
     saved = [row.metrics for row in attempts if row.status == 'completed']
     durations.set(sum(item.get('elapsed_ms', 0) for item in saved) / 1000)
-    tokens.inc(sum(item.get('prompt_tokens', 0) + item.get('completion_tokens', 0) for item in saved))
+    tokens.inc(sum((item.get('prompt_tokens') or 0) + (item.get('completion_tokens') or 0) for item in saved))
     cost.set(sum(item.get('estimated_cost_usd') or 0 for item in saved))
     unpriced.set(sum(item.get('estimated_cost_usd') is None for item in saved))
     return generate_latest(registry)

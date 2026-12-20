@@ -28,7 +28,8 @@ class InvestigationFlow(Flow[InvestigationState]):
             return job['checkpoints'][stage]
         attempt = self.store.start_stage(self.job_id, self.token, stage)
         incident = IncidentInput.model_validate(job['payload'])
-        with tracer().start_as_current_span('incident.' + stage, attributes={
+        with tracer().start_as_current_span('incident.' + stage, record_exception=False,
+                                           set_status_on_exception=False, attributes={
             'incident.id': self.job_id, 'incident.revision': job['revision'], 'incident.mode': job['mode'],
         }):
             output, metrics = self.executor(stage, incident, job['checkpoints'], mode=job['mode'],

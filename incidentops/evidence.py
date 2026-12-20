@@ -9,6 +9,7 @@ from .schemas import IncidentInput
 
 
 def redact(text):
+    text = re.sub(r'(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*', 'Bearer [REDACTED]', text)
     text = re.sub(r'(?i)(authorization|api[_-]?key|password|token)\s*[:=]\s*\S+', r'\1=[REDACTED]', text)
     return re.sub(r'[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}', '[EMAIL]', text)
 
