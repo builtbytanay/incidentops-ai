@@ -8,7 +8,7 @@ test('replay, inspect evidence, request revision and approve the report', async 
   await page.getByRole('button', { name: 'Connect workspace' }).click();
   await page.getByRole('button', { name: 'Replay sample incident' }).click();
   await expect(page.getByRole('heading', { name: 'New release increases checkout errors' })).toBeVisible();
-  await expect(page.getByText('deployment config timeout regression', { exact: true })).toBeVisible({ timeout: 60000 });
+  await expect(page.locator('.cause')).toContainText('deployment config timeout regression', { timeout: 60000 });
   await page.screenshot({ path: '../docs/dashboard.png', fullPage: true });
   await page.getByRole('button', { name: 'Evidence · 4' }).click();
   await expect(page.getByText('Payment request failed: timeout after 30ms.', { exact: true })).toBeVisible();
