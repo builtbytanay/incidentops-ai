@@ -1,3 +1,6 @@
+import os
+import time
+
 from crewai.flow.flow import Flow, listen, start
 from pydantic import BaseModel
 
@@ -33,6 +36,8 @@ class InvestigationFlow(Flow[InvestigationState]):
         validate_references(STAGES[stage].model_validate(output), incident)
         metrics['estimated_cost_usd'] = estimate_cost(metrics, job['mode'])
         self.store.checkpoint(self.job_id, self.token, stage, output, metrics, attempt)
+        if stage == 'triage' and job['mode'] == 'demo' and os.getenv('DEMO_PAUSE_AFTER_TRIAGE'):
+            time.sleep(min(120, max(0, float(os.environ['DEMO_PAUSE_AFTER_TRIAGE']))))
         self.state.last_stage = stage
         return output
 

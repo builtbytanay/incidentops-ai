@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import time
 from pathlib import Path
 from uuid import uuid4
@@ -12,6 +13,11 @@ from .schemas import Feedback, IncidentInput
 
 LEASE_SECONDS = 180
 MAX_CLAIMS = 5
+
+
+def lease_seconds(mode):
+    # Explicitly opt-in fault-test timing; live jobs always use the normal lease.
+    return max(3, int(os.getenv('DEMO_LEASE_SECONDS', str(LEASE_SECONDS)))) if mode == 'demo' else LEASE_SECONDS
 
 
 class Base(DeclarativeBase):
@@ -128,10 +134,13 @@ class Store:
     def claim(self, job_id):
         now, token = time.time(), str(uuid4())
         with self.session.begin() as session:
+            row = session.get(Incident, job_id)
+            if row is None:
+                return None
             result = session.execute(update(Incident).where(
                 Incident.id == job_id, Incident.claims < MAX_CLAIMS,
                 or_(Incident.status == 'queued', (Incident.status == 'running') & (Incident.lease_until < now)),
-            ).values(status='running', lease=token, lease_until=now + LEASE_SECONDS, claims=Incident.claims + 1))
+            ).values(status='running', lease=token, lease_until=now + lease_seconds(row.mode), claims=Incident.claims + 1))
             if result.rowcount != 1:
                 return None
             session.execute(update(Attempt).where(Attempt.incident_id == job_id, Attempt.status == 'running')
@@ -154,7 +163,7 @@ class Store:
         with self.session.begin() as session:
             row = session.get(Incident, job_id)
             checkpoints = {**row.checkpoints, stage: output}
-            values = {'checkpoints': checkpoints, 'lease_until': now + LEASE_SECONDS}
+            values = {'checkpoints': checkpoints, 'lease_until': now + lease_seconds(row.mode)}
             if stage == 'report':
                 values.update(status='awaiting_review', lease=None, lease_until=0)
             result = session.execute(update(Incident).where(

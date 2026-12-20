@@ -14,7 +14,7 @@ ROLES = {'triage': 'Triage analyst', 'investigation': 'Evidence investigator',
 def scripted_outputs(incident):
     ids = [event.id for event in incident.events]
     messages = ' '.join(event.message.lower() for event in incident.events)
-    if 'payment_timeout_ms' in messages:
+    if 'payment_timeout_ms' in messages and '30ms' in messages:
         cause = 'deployment config timeout regression'
         proposal = 'Ask the operator to restore the prior payment timeout after checking the current release.'
     elif 'pool exhausted' in messages:

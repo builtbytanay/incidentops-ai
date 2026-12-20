@@ -1,0 +1,37 @@
+{
+  "mode": "scripted-demo-regression",
+  "live_model_evaluated": false,
+  "warning": "Outputs are fixture-driven; matching labels does not measure generative reasoning quality.",
+  "cases": [
+    {
+      "fixture": "bad-deployment.json",
+      "expected": "deployment config timeout regression",
+      "predicted": "deployment config timeout regression",
+      "matches_expected": true,
+      "invalid_reference_stages": 0,
+      "elapsed_ms": 51
+    },
+    {
+      "fixture": "pool-exhaustion.json",
+      "expected": "database connection pool exhaustion",
+      "predicted": "database connection pool exhaustion",
+      "matches_expected": true,
+      "invalid_reference_stages": 0,
+      "elapsed_ms": 41
+    },
+    {
+      "fixture": "insufficient-evidence.json",
+      "expected": "insufficient evidence",
+      "predicted": "insufficient evidence",
+      "matches_expected": true,
+      "invalid_reference_stages": 0,
+      "elapsed_ms": 73
+    }
+  ],
+  "fixture_label_match_rate": 1,
+  "invalid_reference_stage_rate": 0.0,
+  "median_incident_ms": 51,
+  "provider_cost_usd": 0,
+  "semantic_unsupported_claim_rate": null,
+  "semantic_evaluation_note": "Requires independent human annotation; valid IDs do not prove claims."
+}
