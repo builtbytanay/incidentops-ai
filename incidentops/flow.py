@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from .agents import run_stage
 from .schemas import STAGES, IncidentInput, validate_references
+from .telemetry import estimate_cost
 
 
 class InvestigationState(BaseModel):
@@ -27,6 +28,7 @@ class InvestigationFlow(Flow[InvestigationState]):
         output, metrics = self.executor(stage, incident, job['checkpoints'], mode=job['mode'],
                                         model=job['model'], feedback=job['feedback'])
         validate_references(STAGES[stage].model_validate(output), incident)
+        metrics['estimated_cost_usd'] = estimate_cost(metrics, job['mode'])
         self.store.checkpoint(self.job_id, self.token, stage, output, metrics, attempt)
         self.state.last_stage = stage
         return output
