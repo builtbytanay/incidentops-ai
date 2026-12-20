@@ -1,0 +1,16 @@
+{
+  "alert_id": "insufficient-evidence",
+  "service": "checkout",
+  "title": "Sparse checkout warning",
+  "start": "2026-01-01T10:00:00Z",
+  "end": "2026-01-01T10:20:00Z",
+  "events": [
+    {
+      "id": "l3",
+      "service": "checkout",
+      "timestamp": "2026-01-01T10:00:00Z",
+      "kind": "log",
+      "message": "A customer reported intermittent checkout slowness. No timestamps or trace identifiers available."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "bad-deployment.json",
+    "expected_cause": "deployment config timeout regression"
+  },
+  {
+    "fixture": "pool-exhaustion.json",
+    "expected_cause": "database connection pool exhaustion"
+  },
+  {
+    "fixture": "insufficient-evidence.json",
+    "expected_cause": "insufficient evidence"
+  }
+]
