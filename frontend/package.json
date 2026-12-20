@@ -1,0 +1,9 @@
+{
+  "name": "incidentops-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"dev": "vite --host 127.0.0.1", "build": "vite build", "test:e2e": "playwright test"},
+  "dependencies": {"react": "19.3.1", "react-dom": "19.3.1"},
+  "devDependencies": {"vite": "8.4.4", "@vitejs/plugin-react": "6.3.1", "@playwright/test": "1.66.1"}
+}

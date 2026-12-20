@@ -1,10 +1,24 @@
 import os
 from collections import Counter as Counts
+from functools import lru_cache
 
 from prometheus_client import CollectorRegistry, Counter, Gauge, generate_latest
 from sqlalchemy import select
 
 from .db import Attempt, Incident
+
+
+@lru_cache(maxsize=1)
+def tracer():
+    from opentelemetry.sdk.resources import Resource
+    from opentelemetry.sdk.trace import TracerProvider
+    provider = TracerProvider(resource=Resource.create({'service.name': 'incidentops-worker'}))
+    if os.getenv('INCIDENTOPS_OTLP_ENDPOINT'):
+        from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+        from opentelemetry.sdk.trace.export import BatchSpanProcessor
+        provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(
+            endpoint=os.environ['INCIDENTOPS_OTLP_ENDPOINT'], timeout=5)))
+    return provider.get_tracer('incidentops')
 
 
 def estimate_cost(metrics, mode):
