@@ -1,0 +1,85 @@
+x-app: &app
+  image: incidentops:local
+  build: .
+  env_file: .env
+  environment: &environment
+    DATABASE_URL: postgresql+psycopg://incidentops:${POSTGRES_PASSWORD:-local-demo-postgres-password}@postgres:5432/incidentops
+    REDIS_URL: redis://redis:6379/0
+  volumes:
+    - crew-data:/app/data
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: incidentops
+      POSTGRES_DB: incidentops
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-demo-postgres-password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidentops -d incidentops"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  init:
+    <<: *app
+    command: ["python", "-c", "import os; from incidentops.db import Store; Store(os.environ['DATABASE_URL']).engine.dispose()"]
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  worker:
+    <<: *app
+    command: ["celery", "-A", "incidentops.tasks", "worker", "--loglevel=WARNING", "--concurrency=2"]
+    environment:
+      <<: *environment
+      DEMO_LEASE_SECONDS: ${DEMO_LEASE_SECONDS:-180}
+      DEMO_PAUSE_AFTER_TRIAGE: ${DEMO_PAUSE_AFTER_TRIAGE:-0}
+    healthcheck:
+      disable: true
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+  beat:
+    <<: *app
+    command: ["celery", "-A", "incidentops.tasks", "beat", "--loglevel=WARNING", "--schedule=/app/data/celerybeat-schedule"]
+    healthcheck:
+      disable: true
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+  checkout:
+    <<: *app
+    command: ["uvicorn", "incidentops.sample_checkout:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/openapi.json')"]
+
+volumes:
+  postgres-data:
+  redis-data:
+  crew-data:

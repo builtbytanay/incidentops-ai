@@ -1,0 +1,54 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install uv==0.14.0
+      - run: uv sync --frozen
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen pytest -q
+      - run: uv run --frozen python -m incidentops.evaluate --output data/evaluation.json
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-demo-and-evaluation
+          path: |
+            frontend/test-results
+            docs/dashboard.png
+            data/evaluation.json
+      - name: Start full PostgreSQL / Redis / Celery stack
+        run: |
+          cp .env.example .env
+          docker compose up --build -d
+        env:
+          DEMO_LEASE_SECONDS: '5'
+          DEMO_PAUSE_AFTER_TRIAGE: '30'
+      - name: Kill worker and verify recovery, revision and approval
+        run: python scripts/stack_smoke.py
+      - name: Stack diagnostics
+        if: always()
+        run: docker compose logs --no-color --tail 100 || true
+      - name: Stop disposable CI stack
+        if: always()
+        run: docker compose down -v || true
