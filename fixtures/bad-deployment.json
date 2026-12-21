@@ -1,0 +1,37 @@
+{
+  "alert_id": "bad-deployment",
+  "service": "checkout",
+  "title": "New release increases checkout errors",
+  "start": "2026-01-01T10:00:00Z",
+  "end": "2026-01-01T10:20:00Z",
+  "events": [
+    {
+      "id": "d1",
+      "service": "checkout",
+      "timestamp": "2026-01-01T10:00:00Z",
+      "kind": "deployment",
+      "message": "Release v2 changed PAYMENT_TIMEOUT_MS from 3000 to 30."
+    },
+    {
+      "id": "m1",
+      "service": "checkout",
+      "timestamp": "2026-01-01T10:01:00Z",
+      "kind": "metric",
+      "message": "Checkout error rate increased from 0.2% to 38% after release v2."
+    },
+    {
+      "id": "l1",
+      "service": "checkout",
+      "timestamp": "2026-01-01T10:02:00Z",
+      "kind": "log",
+      "message": "Payment request failed: timeout after 30ms."
+    },
+    {
+      "id": "r1",
+      "service": "checkout",
+      "timestamp": "2026-01-01T10:03:00Z",
+      "kind": "runbook",
+      "message": "For timeout regressions verify configuration and propose restoring the previous timeout with operator approval."
+    }
+  ]
+}

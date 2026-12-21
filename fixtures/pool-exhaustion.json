@@ -1,0 +1,37 @@
+{
+  "alert_id": "pool-exhaustion",
+  "service": "catalog",
+  "title": "Catalog latency and database errors",
+  "start": "2026-01-01T10:00:00Z",
+  "end": "2026-01-01T10:20:00Z",
+  "events": [
+    {
+      "id": "d2",
+      "service": "catalog",
+      "timestamp": "2026-01-01T10:00:00Z",
+      "kind": "deployment",
+      "message": "No catalog deployment occurred in this window."
+    },
+    {
+      "id": "m2",
+      "service": "catalog",
+      "timestamp": "2026-01-01T10:01:00Z",
+      "kind": "metric",
+      "message": "Active database connections reached the configured pool limit of 20."
+    },
+    {
+      "id": "l2",
+      "service": "catalog",
+      "timestamp": "2026-01-01T10:02:00Z",
+      "kind": "log",
+      "message": "Database pool exhausted: connection acquisition timed out."
+    },
+    {
+      "id": "r2",
+      "service": "catalog",
+      "timestamp": "2026-01-01T10:03:00Z",
+      "kind": "runbook",
+      "message": "Inspect long-running transactions and connection release before proposing pool changes."
+    }
+  ]
+}

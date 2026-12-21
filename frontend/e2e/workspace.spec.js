@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test';
+
+test('replay, inspect evidence, request revision and approve the report', async ({ page }) => {
+  const browserErrors = [];
+  page.on('pageerror', error => browserErrors.push(error.message));
+  await page.goto('/');
+  await page.getByLabel('Service API key').fill('e2e-only-token-at-least-24-characters');
+  await page.getByRole('button', { name: 'Connect workspace' }).click();
+  await page.getByRole('button', { name: 'Replay sample incident' }).click();
+  await expect(page.getByRole('heading', { name: 'New release increases checkout errors' })).toBeVisible();
+  await expect(page.locator('.cause')).toContainText('deployment config timeout regression', { timeout: 60000 });
+  await page.screenshot({ path: '../docs/dashboard.png', fullPage: true });
+  await page.getByRole('button', { name: 'Evidence · 4' }).click();
+  await expect(page.getByText('Payment request failed: timeout after 30ms.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Investigation report' }).click();
+  await page.getByLabel('Review comment').fill('Please emphasize the missing distributed trace evidence.');
+  await page.getByRole('button', { name: 'Request revision' }).click();
+  await expect(page.getByText('Revision 2', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve report' })).toBeDisabled();
+  await page.getByLabel('Review comment').fill('Reviewed the proposal and remaining uncertainty.');
+  await expect(page.getByRole('button', { name: 'Approve report' })).toBeEnabled({ timeout: 60000 });
+  await page.getByRole('button', { name: 'Approve report' }).click();
+  await expect(page.locator('.status.approved')).toBeVisible();
+  await page.getByRole('button', { name: 'Activity log' }).click();
+  await expect(page.getByText('human approve', { exact: true })).toBeVisible();
+  expect(browserErrors).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('heading', { name: 'Investigation workspace.' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
