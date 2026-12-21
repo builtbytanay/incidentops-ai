@@ -2,6 +2,10 @@
 
 Evidence-grounded incident investigation with CrewAI, durable jobs, human review, and a React operations dashboard.
 
+![IncidentOps investigation dashboard](docs/dashboard.png)
+
+[Watch the recorded browser demo](docs/demo.mp4) · [Verified CI run](https://github.com/builtbytanay/incidentops-ai/actions/runs/50688451787) · [Validation record](docs/verification.md)
+
 ## Build milestones
 
 1. Foundation and replayable incident fixtures.
@@ -11,6 +15,8 @@ Evidence-grounded incident investigation with CrewAI, durable jobs, human review
 5. React incident dashboard.
 6. Evaluation benchmarks and recovery tests.
 7. Docker Compose, sample checkout failure, CI, and operational documentation.
+
+All milestones have been individually committed and pushed through [PR #1](https://github.com/builtbytanay/incidentops-ai/pull/1). Operational documentation, human-annotation scoring, and validation media were added in follow-up commits on the same PR.
 
 Each milestone is committed and pushed independently. Demo mode uses scripted responses through real CrewAI orchestration; live mode is opt-in and billable. This is a reference implementation, not a deployed service.
 
